@@ -1,0 +1,14 @@
+*
+!*/
+!*.py
+!*.md
+!requirements.txt
+!.gitignore
+__pycache__/
+.venv/
+dist/
+demo-output/
+*.snapshot
+*.jsonl
+*.json
+*.ply
