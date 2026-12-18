@@ -16,7 +16,7 @@ def main():
     run.add_argument("--original", required=True, type=Path, help="Original Gaussian PLY")
     run.add_argument("--candidate", required=True, type=Path, action="append",
                      help="Candidate Gaussian PLY. Repeat for more candidates.")
-    run.add_argument("--edited", required=True, type=Path, help="Edited Gaussian reference PLY")
+    run.add_argument("--edited", type=Path, help="Optional Gaussian reconstructed from the completed scene")
     run.add_argument("--targets", required=True, type=Path, help="Directory of target RGB PNGs")
     run.add_argument("--masks", type=Path, help="Optional directory of grayscale PNG masks")
     run.add_argument("--out", required=True, type=Path, help="New report folder")

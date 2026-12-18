@@ -1,0 +1,32 @@
+# brief、original、files、extras 相对 input/，评测路径相对 private/。
+# 均省略 input/ 或 private/ 前缀。
+schema = 1
+title = "实拍资产的编辑委托"
+kind = "real"
+question = "从事先指定的观察路线看，哪些地方让人察觉修补？"
+brief = "brief.md"
+original = "original.ply"
+
+# 可在 input/ 放原始训练照片、标定与获得许可的补拍资料。
+# [[materials]]
+# name = "原片与位姿"
+# files = ["before/000.png", "train.json"]
+
+[evaluation]
+# 没有可靠对齐的目标照片，先看图，不生成像素分数。
+mode = "visual"
+cameras = "cameras.json"
+# 若有另一次扫描训练的高斯模型，允许在盲评后展示。
+# post = "post.ply"
+
+[controls]
+capture = "待填拍摄、标定、训练与配准版本"
+review_focus = "检查路面延续、自然纹理、遮挡和原有细节"
+
+[[arms]]
+id = "editor"
+author = "人或智能体，开题前写明版本"
+tools = "可编程，使用所附读写器和自己准备的编辑环境"
+minutes = 45
+network = false
+# 不设 max_points 时不检查数量上限。按设备能力制定预算。

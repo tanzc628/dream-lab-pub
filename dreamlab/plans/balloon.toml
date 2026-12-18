@@ -1,0 +1,27 @@
+schema = 1
+title = "气球换装 · 教学流程"
+kind = "synthetic"
+question = "位置不准与颜色不准，能通过哪些角度区分？"
+brief = "brief.md"
+original = "original.ply"
+
+[[materials]]
+name = "编辑前的正面照片和标定"
+files = ["original.png", "train.json"]
+
+[evaluation]
+mode = "paired"
+cameras = "cameras.json"
+targets = "targets"
+masks = "masks"
+post = "post.ply"
+
+[controls]
+purpose = "教学，预设交稿，三个验收视角中的一个与公开相机重合"
+
+[[arms]]
+id = "solo"
+author = "教学示例"
+tools = "允许读写高斯和自行编程"
+minutes = 30
+network = false

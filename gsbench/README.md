@@ -1,13 +1,15 @@
-# gsbench · 多视角高斯编辑对照
+# 把几份编辑稿放在同一机位看
 
-用同一批相机渲染原始场景 G、一个或多个候选以及编辑后的参考场景 G*。每张渲染图都与对应的**编辑目标 PNG** 比较。G* 是一种三维近似，**不是质量上限**。候选可以比它更接近目标图。
+[回到首页](../README.md) · [需要组织收稿和盲评？](../docs/walkthrough.md)
+
+适合已经有原模型、至少一份候选模型、相机表和同机位编辑目标 PNG 的人。程序从每台相机分别渲染这些模型，以目标图为准计算差异。可以另附一份用完成态资料重建的高斯 G★。候选稿有可能比这份重建更接近目标图。没有对齐的目标图时，请用[实拍看图流程](../docs/real.md)。
 
 ## 先跑一个例子
 
-在包含 `gsbench/` 的仓库根目录执行。使用 Python 3.10 及以上版本，CPU 即可。首次渲染会等待 Numba 编译。
+在仓库根目录执行。建议使用 Python 3.11–3.13，CPU 即可。首次渲染会等待 Numba 编译。如果已经照首页跑过一次，直接打开报告，跳过这两条命令。
 
 ```sh
-python -m pip install numpy Pillow numba
+python -m pip install -r requirements.txt
 python -m gsbench demo balloon
 ```
 
@@ -21,7 +23,7 @@ python -m gsbench demo balloon
 python -m gsbench compare --cameras balloon/cameras.json --original balloon/original.ply --candidate balloon/candidate.ply --edited balloon/edited.ply --targets balloon/targets --masks balloon/masks --out rerun
 ```
 
-- 每个候选单独指定一次 `--candidate`，按参数顺序显示。省略 `--masks` 只统计全图误差。
+- 将 `balloon/candidate.ply` 换成自己的交稿路径，每个候选单独指定一次 `--candidate`，按参数顺序显示。没有完成态参照就省略 `--edited` 和它的路径。省略 `--masks` 只统计全图误差。
 - `demo` 的目标目录与 `compare --out` 都必须是新目录。保留原始输入和参数，换一个输出目录即可重跑。失败时已生成的文件会保留。
 - 跨机器复现时记录代码版本、Python 版本和 `python -m pip freeze`。不同平台的浮点舍入可能略有差异。运行 `python -m unittest gsbench.test_gsbench` 验证读写、投影合成和报告。
 
@@ -53,6 +55,8 @@ python -m gsbench compare --cameras balloon/cameras.json --original balloon/orig
 - 高斯文件采用 `binary_little_endian 1.0` PLY，仅含 `vertex`，所有属性均为 float32。必需字段为位置 `x y z`、自然对数尺度 `scale_0…2`、四元数 `rot_0…3`（wxyz）、透明度参数 `opacity`（解码时取 sigmoid）以及球谐常数项 `f_dc_0…2`（RGB = 0.5 + DC / √(4π)）。支持 0 至 3 阶球谐。高阶系数 `f_rest_0` 起连续编号，按 RGB 通道依次存放，共 0、9、24 或 45 个。其他浮点属性忽略。
 
 ## 如何解释结果
+
+先看原场景与候选，再看目标。原本就存在的缺口、对任务无影响的颜色微差和一条断裂的结构线，应当分别判断。这份报告不决定作品是否通过验收，也不会把旧模型加入作者排名。
 
 `metrics.json` 逐视角记录文件名、高斯数量、全图 `mae` 以及可选的 `inside` 和 `outside`。三者都是与目标 PNG 的 RGB 平均绝对误差，具体为 8 位逐通道绝对差的均值除以 255。数值越小越接近目标，空区域写作 `null`。误差图把各通道差值放大四倍后截断，仅用于观察。区域外误差也以目标为准。
 

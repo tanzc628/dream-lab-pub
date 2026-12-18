@@ -54,6 +54,14 @@ class GaussianTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             _views(self.table)
 
+    def test_optional_post_reference(self):
+        ply = self.root / "dot.ply"
+        splats.write(ply, self.dot)
+        splats.save(self.root / "test.png", splats.render(self.dot, self.camera))
+        page = compare(self.table, ply, [ply], None, self.root, self.root / "no_post")
+        info = json.loads((page.parent / "metrics.json").read_text(encoding="utf8"))
+        self.assertEqual(len(info[0]["images"]), 2)
+
     def test_multiple_candidates_and_new_output(self):
         ply = self.root/"dot.ply"
         splats.write(ply, self.dot)

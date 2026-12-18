@@ -50,9 +50,10 @@ def compare(cameras, original, candidates, edited, targets, out, masks=None):
     views = _views(cameras)
     out = Path(out)
     out.mkdir(parents=True)
-    variants = [("原始 G", original)]
+    variants = [("编辑前 G0", original)]
     variants += [(f"候选 {i}", p) for i, p in enumerate(candidates, 1)]
-    variants.append(("编辑参考 G*", edited))
+    if edited is not None:
+        variants.append(("完成态高斯参照 G★", edited))
     rows = []
     for i, camera in enumerate(views):
         filename = str(camera["id"]) + ".png"
@@ -101,8 +102,8 @@ label{font-weight:bold;cursor:pointer}input{accent-color:#066357}
 .error,#errors:checked~section .normal{display:none}
 #errors:checked~section .error{display:block}
 </style><body><h1>多视角高斯对比</h1>
-<p>所有渲染都与同视角目标 PNG 比较。RGB 平均绝对误差（MAE）越低越接近目标。
-G* 是编辑后的高斯参考，不能当作质量上限。点击图片查看原尺寸。</p>
+<p>每张图都与同一视角的目标 PNG 比较。RGB 平均绝对误差（MAE）越低，像素越接近目标。
+G0 用来检查输入里已有的缺陷。若提供 G★，它展示一种完成态重建能保留多少细节。两者都不参赛。点击图片查看原尺寸。</p>
 <input type="checkbox" id="errors"><label for="errors"> 显示逐通道绝对误差 × 4</label>
 <nav><a href="metrics.json">指标 JSON</a>"""
 

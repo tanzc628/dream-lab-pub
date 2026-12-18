@@ -1,0 +1,45 @@
+# brief、original、files、extras 相对 input/，评测路径相对 private/。
+# 均省略 input/ 或 private/ 前缀。
+schema = 1
+title = "我的第一场合成编辑"
+kind = "synthetic"
+question = "同样的委托和时间，多一份工具能否减少返工？"
+
+# 以下文件位于 input/，清单外的照片和程序不会发给作者。
+brief = "brief.md"
+original = "original.ply"
+
+# 取消注释即可为两组添加同一批资料。只列明确的文件名。
+# [[materials]]
+# name = "两张原始照片及相机"
+# files = ["photos/left.png", "photos/right.png", "train.json"]
+
+# 以下路径相对于 private/，只留给组织者。
+[evaluation]
+mode = "paired"
+cameras = "cameras.json"
+targets = "targets"
+# masks = "masks"
+# post = "post.ply"
+
+# 只供组织者记录，数值或单行文字均可。
+[controls]
+same_input = true
+review_focus = "目标有没有改对，原来应保留的部分是否受损"
+
+[[arms]]
+id = "solo"
+author = "同版本的智能体，独立空会话"
+tools = "可编程，使用所附读写器、NumPy、SciPy、Pillow 与 Numba"
+minutes = 30
+max_points = 300000
+network = false
+
+[[arms]]
+id = "assisted"
+author = "同版本的智能体，独立空会话"
+tools = "可编程，使用所附读写器、NumPy、SciPy、Pillow 与 Numba，也可用随包工具"
+minutes = 30
+max_points = 300000
+network = false
+extras = ["tools/ops.py"]
