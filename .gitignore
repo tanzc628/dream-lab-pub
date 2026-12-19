@@ -24,6 +24,7 @@
 *.log
 *.pyc
 *.html
+!/dreamlab/web/index.html
 *.env
 **/receipts/
 **/private/

@@ -28,7 +28,8 @@ def _arm(plan, key):
 
 
 def _record(record):
-    config.keys(record, FORM)
+    config.keys(record, FORM, optional=("counts",))
+    config.tool_counts(record.get("counts", {}))
     for k in ("author", "hardware"):
         if config.text(record[k], k) == FORM[k]:
             raise ValueError(f"请先填写 record.json 的 {k}")

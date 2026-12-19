@@ -1,0 +1,134 @@
+/* All selectors are local to the SplatCore mount. */
+.gs3 {
+  --gs-ink:var(--ink,#182e2a);
+  --gs-green:var(--accent,#116c5d);
+  --gs-border:var(--line,#dbe2de);
+  container:gs3 / inline-size;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  width:100%;
+  min-width:0;
+  color:var(--gs-ink);
+  font-size:13px;
+  line-height:1.5;
+  font-variant-numeric:tabular-nums;
+}
+.gs3,.gs3 * {box-sizing:border-box}
+.gs3 [hidden] {display:none!important}
+.gs3 button {
+  appearance:none; display:inline-flex; align-items:center; justify-content:center;
+  flex:none; gap:5px; width:auto; min-width:0; height:31px; min-height:0;
+  padding:0 12px; margin:0; border:1px solid transparent; border-radius:6px;
+  font:inherit; font-weight:500; line-height:1; white-space:nowrap;
+  background:none; color:inherit; text-decoration:none; box-shadow:none;
+  cursor:pointer; transition:background .14s,border-color .14s,color .14s;
+}
+.gs3 button:hover {background:#e1ece7; color:var(--gs-green)}
+.gs3 button:focus-visible,.gs3 input:focus-visible {outline:2px solid #4ba68e;outline-offset:1px}
+.gs3 button:disabled {opacity:.53;cursor:default}
+.gs3 button svg {flex-shrink:0}
+.gs3 .gs3-toolbar,.gs3 .gs3-actions,.gs3 .gs3-stats,.gs3 .gs3-group,.gs3 .gs3-meta,.gs3 .gs3-line {
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%
+}
+.gs3 .gs3-toolbar {justify-content:space-between}
+.gs3 .gs3-group {background:#e9eeeb;padding:3px;gap:1px;border-radius:9px}
+.gs3 .gs3-group button[aria-pressed="true"] {color:#fff;background:var(--gs-green)}
+.gs3 .gs3-actions button {height:35px;background:#fff;border:1px solid var(--gs-border);border-radius:8px}
+.gs3 .gs3-actions button:hover {border-color:#7bad9f;color:var(--gs-green)}
+.gs3 .gs3-actions button:last-child {width:35px;padding:0}
+.gs3 .gs3-view {
+  position:relative; width:100%; height:var(--gs-view-height,clamp(335px,59vh,615px));
+  overflow:hidden; isolation:isolate; border-radius:11px;
+  background:#101914; color:#fff; touch-action:none; user-select:none; cursor:grab;
+  outline:none;
+}
+.gs3 .gs3-view:active {cursor:grabbing}
+.gs3 .gs3-view:focus-visible {outline:2px solid #65baaa;outline-offset:2px}
+.gs3 .gs3-view canvas {display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border:0;border-radius:0}
+.gs3 .gs3-left {will-change:clip-path}
+.gs3 .gs3-divider {
+  position:absolute;top:0;bottom:0;width:26px;transform:translateX(-50%);
+  cursor:ew-resize;display:grid;place-content:center;outline:none;
+}
+.gs3 .gs3-divider:before {
+  content:"";position:absolute;top:0;bottom:0;left:calc(50% - 1px);
+  width:2px;background:rgba(255,255,255,.93);box-shadow:0 0 5px #0006;
+}
+.gs3 .gs3-divider span {
+  position:relative;display:grid;place-items:center;
+  width:34px;height:34px;background:#fff;color:#142722;
+  border-radius:50%;box-shadow:0 2px 9px #0005;
+}
+.gs3 .gs3-divider:hover span,.gs3 .gs3-divider:focus-visible span {outline:3px solid #47e2bead}
+.gs3 .gs3-label,.gs3 .gs3-backend {
+  position:absolute;pointer-events:none;max-width:42%;
+  padding:5px 10px;color:white;background:rgba(13,24,21,.78);
+  font-size:12px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.gs3 .gs3-label {top:13px;letter-spacing:.02em}
+.gs3 .gs3-l {left:13px}
+.gs3 .gs3-r {right:13px}
+.gs3 .gs3-backend {bottom:10px;left:12px;color:#dde9e5;font-size:11px;padding:3px 7px;max-width:calc(100% - 24px)}
+.gs3 .gs3-pin {
+  position:absolute;transform:translate(-50%,-50%);width:17px;height:17px;border:2px solid white;
+  box-shadow:0 0 0 2px #16856c,0 0 6px #0009;border-radius:50%;pointer-events:none;
+}
+.gs3 .gs3-wait {
+  position:absolute;inset:0;display:grid;place-content:center;padding:18px;text-align:center;
+  background:#101b18;color:#c4d8cf;cursor:default
+}
+.gs3 .gs3-card {
+  position:absolute;bottom:12px;right:12px;display:block;
+  max-width:calc(100% - 24px);width:252px;max-height:calc(100% - 64px);overflow:auto;
+  padding:10px 13px 13px;background:#0f1e1beF;color:#f4fbf7;
+  border:1px solid #ffffff27;border-radius:10px;
+  font-size:12px;cursor:auto;user-select:text;touch-action:auto;
+}
+.gs3 .gs3-line {justify-content:space-between}
+.gs3 .gs3-card [data-op="track"] {width:100%;margin-top:6px}
+.gs3 .gs3-card strong {font-weight:600;font-size:13px}
+.gs3 .gs3-card button {color:#fff;border:1px solid #ffffff38;background:#ffffff0e;flex:1;height:28px}
+.gs3 .gs3-card [data-op="close"] {flex:none;background:none;border:none;width:22px;height:22px;padding:0}
+.gs3 .gs3-card button:hover,.gs3 .gs3-card button[aria-pressed="true"] {background:#277560}
+.gs3 .gs3-values {font:12px/1.48 Consolas,monospace;color:#dbe8e4;margin:8px 0 11px;white-space:pre-wrap;overflow-wrap:anywhere}
+.gs3 .gs3-radius {display:flex;align-items:center;gap:6px;margin-top:10px}
+.gs3 .gs3-radius input {flex:1;min-width:0;accent-color:#73cbb6}
+.gs3 .gs3-meta,.gs3 .gs3-note {color:var(--muted,#5d6e66);font-size:12px}
+.gs3 .gs3-warning {
+  background:#fff5d7;border-left:3px solid #ddae42;border-radius:4px;
+  padding:8px 12px;color:#5e4514;font-size:13px
+}
+.gs3 .gs3-meta {justify-content:space-between;gap:4px}
+.gs3 .gs3-num {color:#40554e}
+.gs3 .gs3-stats {gap:6px}
+.gs3 .gs3-stats button {
+  height:33px;border:1px solid var(--gs-border);background:#fff;
+  color:#40504b;font-size:12px;border-radius:7px;padding:0 10px;gap:7px
+}
+.gs3 .gs3-stats button:hover {border-color:#7bad9f}
+.gs3 .gs3-stats button[aria-pressed="true"] {background:#e8f5f0;color:#105e50;border-color:#6cae9e}
+.gs3 .gs3-stats b {font-weight:600;font-size:13px}
+.gs3 .gs3-stats i {display:block;width:9px;height:9px;background:var(--tag);box-shadow:inset 0 0 0 1px #0001;border-radius:50%}
+.gs3 .gs3-ctx {display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:12px}
+.gs3 .gs3-ctx input {accent-color:var(--gs-green);margin:0}
+.gs3.gs3-max {
+  position:fixed;inset:0;width:100vw;height:100dvh;padding:14px;z-index:2147483647;
+  overflow:auto;background:#f5f6f4;
+}
+.gs3.gs3-max .gs3-view {flex:1;min-height:240px}
+@container gs3 (max-width:820px){
+  .gs3 .gs3-group button {padding:0 8px;font-size:12px}
+  .gs3 .gs3-note {line-height:1.7}
+  .gs3 .gs3-group {flex-wrap:wrap}
+}
+@container gs3 (max-width:540px){
+  .gs3 .gs3-group button {padding:0 7px}
+  .gs3 .gs3-view {height:var(--gs-view-height,clamp(260px,48vh,480px))}
+  .gs3 .gs3-card {width:219px}
+  .gs3 .gs3-values {font-size:11px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .gs3 button {transition:none}
+}

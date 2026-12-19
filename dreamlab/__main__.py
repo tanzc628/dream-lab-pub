@@ -3,7 +3,7 @@ import argparse
 import os
 from pathlib import Path
 
-from . import prepare, round, table
+from . import observe, prepare, round, table
 
 
 def absolute(value):
@@ -28,6 +28,9 @@ def main(argv=None):
         p.add_argument("workspace", type=absolute, help="组织者工作目录")
         if name == "init":
             p.add_argument("--template", choices=("lab", "real", "balloon"), default="lab")
+        if name in ("prepare", "finish"):
+            p.add_argument("--register", action="store_true", help="成功后同时登记到本机观察室")
+            p.add_argument("--catalog", type=absolute, default=observe.DEFAULT)
         if name in ("submit", "skip"):
             p.add_argument("arm", help="plan.toml 中的组名")
         if name == "skip":
@@ -39,8 +42,11 @@ def main(argv=None):
     p = sub.add_parser("table", help="汇总一轮或多轮的条件、成本与逐人结果")
     p.add_argument("workspaces", nargs="+", type=absolute)
     p.add_argument("--out", type=absolute, required=True, help="新的 CSV 路径")
+    observe.add_arguments(sub, absolute)
     a = parser.parse_args(argv)
     try:
+        if a.cmd in ("register", "catalog", "unregister", "observe", "snapshot"):
+            return observe.cli(a)
         if a.cmd == "table":
             table.export(a.workspaces, a.out)
             return
@@ -68,7 +74,12 @@ def main(argv=None):
             print("草稿。下一步 check，确认无误后 prepare。")
         else:
             print(round.status(root))
-    except (OSError, KeyError, ValueError, TypeError, ArithmeticError) as exc:
+        if getattr(a, "register", False):
+            try:
+                observe.register(a.catalog, [root])
+            except observe.ERRORS as exc:
+                parser.error(f"原步骤已成功，但登记失败。请单独重试 register：{exc}")
+    except observe.ERRORS + (ArithmeticError,) as exc:
         parser.error(str(exc))
 
 

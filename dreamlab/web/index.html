@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dream Lab · 观察室</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/core.css">
+<link rel="stylesheet" href="/compare.css">
+<script defer src="/compare.js"></script>
+<script defer src="/core.js"></script>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6">
+      <ellipse cx="20" cy="20" rx="8" ry="17"/><ellipse cx="20" cy="20" rx="8" ry="17" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="8" ry="17" transform="rotate(120 20 20)"/><circle cx="20" cy="20" r="2" fill="currentColor"/>
+    </svg>
+    <b>Dream Lab</b><span>观察室</span>
+  </div>
+  <div class="top-actions"><span class="live" id="network" role="status">正在读取</span><button class="btn" id="tools">工具总览</button><button class="btn" id="refresh">刷新</button><button class="btn" id="help">如何接入</button></div>
+</header>
+<div class="shell">
+  <aside class="shelf">
+    <div class="heading"><strong>本机实验</strong><span id="total"></span></div>
+    <input id="search" type="search" aria-label="搜索实验" placeholder="搜索题名、类型或状态">
+    <nav id="cases" aria-label="实验列表"></nav>
+  </aside>
+  <main id="desk">
+    <noscript>请启用 JavaScript 查看本地实验。</noscript>
+    <section id="empty" hidden>
+      <div class="eyebrow">开始观察</div>
+      <h1>把已有的实验带进来</h1>
+      <p>在另一个终端进入仓库根目录，登记工作区。这里会自动刷新。</p>
+      <pre>python -m dreamlab register ../my-study</pre>
+      <p>已有独立的比较报告？也可以直接登记含 metrics.json 的报告目录。</p>
+      <button class="btn primary" id="guide">查看支持的资料</button>
+    </section>
+    <div id="detail" hidden>
+      <div class="heading"><div id="meta" class="eyebrow"></div><span id="badge"></span></div>
+      <h1 id="title"></h1>
+      <p id="question"></p>
+      <nav class="tabs" id="tabs" aria-label="观察方式"></nav>
+      <div id="content"></div>
+    </div>
+    <p id="error" role="alert" hidden></p>
+  </main>
+</div>
+<dialog id="toolbox" aria-labelledby="tooltitle">
+  <div class="heading"><h2 id="tooltitle">跨实验的工具使用记录</h2><button class="btn" id="back">关闭</button></div>
+  <p class="hint">只汇总已结案和已归档的提交。按工具原名合并，展开任一行可回到对应稿件。作者填报和调用计数分列，同名工具可能有多个版本。</p>
+  <div id="uses"></div>
+</dialog>
+<dialog id="manual">
+  <div class="heading"><h2>接入本地资料</h2><button class="btn" id="close">关闭</button></div>
+  <p>登记一次即可。观察室读取当前阶段，默认每五秒检查更新。只对本机提供只读服务，不向网络上传。</p>
+  <pre>python -m dreamlab register ../my-study
+python -m dreamlab catalog
+python -m dreamlab unregister 目录编号</pre>
+  <p>也可直接启动临时浏览。把下面的路径换成自己的实验父目录。</p>
+  <pre>python -m dreamlab observe --only --watch ../studies</pre>
+  <p>支持组织者工作目录、单独的 completed 归档、gsbench 报告和 observatory.json 展示包。只有汇总记录时会隐藏要求原图或 PLY 的工具。</p>
+  <p>这是研究者工作台。正式盲评请只复制 blind/review 目录给评议者。关闭本页不会终止服务，在启动它的终端按 Ctrl+C 停止。</p>
+</dialog>
+</body>
+</html>

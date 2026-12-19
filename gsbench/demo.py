@@ -1,6 +1,7 @@
 """A small paper balloon diorama made entirely from parametric surfaces."""
 import json
 from pathlib import Path
+from statistics import mean
 
 import numpy as np
 
@@ -85,6 +86,48 @@ def _camera(number, degrees):
                 world_to_camera=np.column_stack([rotation, -rotation @ eye]).tolist())
 
 
+def _observatory(root, cameras):
+    """复用报告里的渲染图和读数，用相同的代号绑定图片和三维模型。"""
+    rows = json.loads((root / "report/metrics.json").read_text(encoding="utf-8"))
+    keys = {"original.ply": "G0", "candidate.ply": "A", "edited.ply": "post"}
+    fields = ("mae", "inside", "outside")
+    models, views = {}, []
+    for camera, row in zip(cameras, rows, strict=True):
+        images, values = [], {}
+        for shot in row["images"]:
+            key = keys[shot["file"]]
+            models[key] = dict(label=shot["label"], points=shot["points"], path=shot["file"])
+            images.append(dict(key=key, label=shot["label"], src="report/" + shot["image"],
+                               diff="report/" + shot["difference"]))
+            values[key] = {field: shot[field] for field in fields}
+        images.append(dict(key="target", label="目标 PNG", src="report/" + row["target"]))
+        views.append(dict(id=row["id"], w=camera["w"], h=camera["h"], camera=camera,
+                          mask="report/" + row["mask"], images=images, values=values))
+    metrics = {}
+    for key in models:
+        metrics[key] = {}
+        for field in fields:
+            samples = [v["values"][key][field] for v in views]
+            valid = [v for v in samples if v is not None]
+            metrics[key][field] = mean(valid) if valid else None
+
+    # 这两个框指向正面机位的吊篮与条纹，供初次使用观察室时练习局部对照。
+    boxes = [
+        dict(view=views[0]["id"], alias="A", box=[363, 374, 94, 64],
+             note="对照目标图，吊篮右边缘离目标位置还差多少？"),
+        dict(view=views[0]["id"], alias="post", box=[342, 149, 151, 73],
+             note="对照目标图，看看蓝绿色条纹的色调有何变化。"),
+    ]
+    data = dict(schema=1, title="教学示例 · 热气球", kind="synthetic", state="report",
+                question="把热气球整体向右挪，将暖色条纹换成冷色，保持云和太阳不动。"
+                         "各版本均由脚本预设。试试定位两个示例框，再切换机位看差异。",
+                views=views, models=models, metrics=metrics, boxes=boxes)
+    path = root / "observatory.json"
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
+    temp.replace(path)
+
+
 def demo(folder):
     from .compare import compare
 
@@ -113,5 +156,7 @@ def demo(folder):
         original = splats.render(before, camera)
         splats.save(targets / name, goal)
         splats.save(masks / name, np.max(abs(goal-original), axis=2) > 2/255)
-    return compare(table, root / "original.ply", [root / "candidate.ply"],
+    page = compare(table, root / "original.ply", [root / "candidate.ply"],
                    root / "edited.ply", targets, root / "report", masks)
+    _observatory(root, cameras)
+    return page

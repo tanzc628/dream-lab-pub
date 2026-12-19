@@ -56,6 +56,16 @@ def positive(n, field):
         raise ValueError(f"{field} 必须是正整数")
 
 
+def tool_counts(counts):
+    if not isinstance(counts, dict):
+        raise ValueError("counts 应为工具名与调用次数的对应表")
+    for name, value in counts.items():
+        text(name, "工具名")
+        if type(value) is not int or value < 0:
+            raise ValueError("调用次数应为非负整数")
+    return counts
+
+
 def load(root):
     raw = regular(root / "plan.toml").read_text("utf-8-sig")
     plan = tomllib.loads(raw)

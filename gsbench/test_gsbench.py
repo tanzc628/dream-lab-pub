@@ -78,6 +78,44 @@ class GaussianTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             compare(*args)
 
+    def test_portable_balloon_observatory(self):
+        from dreamlab.catalog import load_source, root_of
+        from .demo import demo
+
+        root = self.root / "balloon"
+        self.assertEqual(demo(root), root / "report/index.html")
+        # 换个目录打开，确认所有图像、模型和相机都随示例一起移动。
+        root = root.rename(self.root / "新目录").resolve()
+        self.assertEqual(root_of(root), root)
+        data, files = load_source(root)
+        models = data["models"]
+        self.assertEqual(set(models), {"G0", "A", "post"})
+        self.assertEqual(set(data["metrics"]), set(models))
+        self.assertEqual(len(data["views"]), 3)
+        self.assertEqual(len(data["boxes"]), 2)
+
+        def asset(url):
+            return files[url.removeprefix("/asset/")][0]
+
+        cameras = json.loads((root / "cameras.json").read_text(encoding="utf-8"))
+        for view, camera in zip(data["views"], cameras, strict=True):
+            self.assertEqual(view["id"], camera["id"])
+            self.assertEqual(view["camera"]["world_to_camera"], camera["world_to_camera"])
+            self.assertEqual(asset(view["mask"]).parent, root / "report")
+            shots = {im["key"]: im for im in view["images"]}
+            self.assertEqual(set(shots), {"G0", "A", "post", "target"})
+            for key, model in models.items():
+                self.assertEqual(shots[key]["points"], model["points"])
+                self.assertEqual(asset(model["path"]).name, {"G0": "original.ply",
+                                 "A": "candidate.ply", "post": "edited.ply"}[key])
+                self.assertEqual(asset(shots[key]["diff"]).parent, root / "report")
+        for box in data["boxes"]:
+            view = next(v for v in data["views"] if v["id"] == box["view"])
+            shot = next(im for im in view["images"] if im["key"] == box["alias"])
+            x, y, w, h = box["box"]
+            with Image.open(asset(shot["diff"])) as diff:
+                self.assertIsNotNone(diff.crop((x, y, x + w, y + h)).getbbox())
+
 
 if __name__ == "__main__":
     unittest.main()
